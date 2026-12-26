@@ -11,18 +11,18 @@
 
 ## 📖 Project Overview
 
-This project is a fully autonomous AI agent designed to handle end-to-end customer support for e-commerce platforms (specifically Shopify). Unlike traditional rule-based chatbots, this agent "thinks" and takes actions. It can search for products with semantic understanding, check real-time inventory, manage orders, process returns, and answer policy questions using your specific business knowledge.
+This project is a fully autonomous AI agent designed to handle end-to-end customer support for e-commerce platforms (specifically Shopify). Unlike traditional rule-based chatbots, this agent "thinks" and takes actions. It searches products by meaning, looks up orders in Shopify, and answers policy questions from the store's own knowledge base.
 
 ### ✨ Key Capabilities
 
-- **🧠 Intelligent Reasoning**: Uses **Google Gemini 3 Flash** to understand complex user intent and context.
-- **🛍️ Semantic Product Search**: Finds "red summer dress under $50" using **Qdrant** vector search, not just keyword matching.
-- **📦 Autonomous Order Management**: Can look up orders, check status, and even process refunds autonomously (under a set dollar threshold).
-- **📚 RAG Knowledge Base**: Instantly answers FAQs about shipping, returns, and sizing by retrieving relevant policy documents.
-- **💬 Human-Like Conversation**: Maintains long-term memory of customer interactions using **PostgreSQL** and **Redis** strategies.
-- **🔌 Shopify Integration**: Deep integration with Shopify API for real-time data on products, customers, and orders.
+- **🧠 Reasoning agent**: An n8n AI Agent powered by **Google Gemini**, with a second Gemini model as a fallback if the first one fails.
+- **🛍️ Semantic product search**: Finds "red summer dress under $50" with **Qdrant** vector search over the store's products, not keyword matching.
+- **📦 Order lookups**: Looks up a customer's orders and their status through the **Shopify** API.
+- **📚 RAG knowledge base**: Answers questions about shipping, returns and sizing by retrieving the store's own policy documents.
+- **💬 Conversation memory**: Remembers the recent turns of each chat, so follow-up questions make sense.
+- **🎙️ Chat widget**: A lightweight widget that embeds in a Shopify storefront, with text and voice.
 
-### 📸 Projec Results
+### 📸 Project Results
 
 | **Voice Interaction** | **Text Interaction** |
 |:---:|:---:|
@@ -33,7 +33,19 @@ This project is a fully autonomous AI agent designed to handle end-to-end custom
 
 ## 🏗️ System Architecture
 
-The project now uses a **Single Unified Workflow** in N8N that handles all agent capabilities (Orchestration, Product Search, Order Status, FAQs, Returns) in one robust pipeline.
+The project now uses a **Single Unified Workflow** in N8N that handles the whole agent (product search, order status and FAQs) in one pipeline.
+
+```mermaid
+flowchart LR
+    C[Customer] --> W[Chat widget<br/>on Shopify store]
+    W --> H[n8n webhook]
+    H --> A[AI Agent<br/>Gemini + fallback]
+    A --> M[Conversation memory]
+    A -->|tool| PS[Product search<br/>Qdrant]
+    A -->|tool| FAQ[FAQ knowledge base<br/>Qdrant]
+    A -->|tool| SH[Shopify orders]
+    A --> R[Reply to widget]
+```
 
 ![N8N Workflow Diagram](n8n-workflows/workflow-diagram.png)
 
@@ -43,11 +55,11 @@ The project now uses a **Single Unified Workflow** in N8N that handles all agent
 
 | Component | Technology | Role |
 |-----------|------------|------|
-| **LLM** | **Google Gemini 3 Flash** | Core reasoning & response generation |
+| **LLM** | **Google Gemini** (primary + fallback) | Core reasoning & response generation |
 | **Orchestration** | **N8N** | Workflow automation & agent routing |
 | **Vector DB** | **Qdrant Cloud** | Storing product & FAQ embeddings for RAG |
 | **Database** | **Supabase (PostgreSQL)** | Conversation history & customer data |
-| **Embedding** | **Google text-embedding-004** | Generating vector embeddings |
+| **Embedding** | **Gemini embedding-001** | Generating vector embeddings |
 | **E-commerce** | **Shopify** | Product catalog & order management platform |
 | **Frontend** | **HTML/JS/CSS** | Embedding chat widget for Shopify storefront |
 
@@ -56,7 +68,7 @@ The project now uses a **Single Unified Workflow** in N8N that handles all agent
 ## 📂 Repository Structure
 
 ```
-My FYP (CSA)/
+AI-Ecommerce-Support-Agent/
 ├── .agent/                 # Agent skills & context
 ├── chat-widget/            # Frontend chat widget (Vanilla JS/CSS)
 │   ├── index.html          # Local testing file
@@ -88,8 +100,8 @@ My FYP (CSA)/
 
 ### 1. Clone & Setup
 ```bash
-git clone https://github.com/Wajid160/CSA-FYP-.git
-cd "CSA-FYP-"
+git clone https://github.com/Wajid16/AI-Ecommerce-Support-Agent.git
+cd AI-Ecommerce-Support-Agent
 npm install
 ```
 
@@ -142,8 +154,8 @@ You can test the system locally using the chat widget:
 
 **Wajid Javed** & **Naveed Soomro**  
 *University of Sindh, Jamshoro*  
-Computer Science Final Year Project (FYP)  
+Final Year Project (FYP)  
 *Building the future of autonomous e-commerce support.*
 
 ---
-*License: MIT*
+*License: MIT, see [LICENSE](LICENSE)*
